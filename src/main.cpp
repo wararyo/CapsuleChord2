@@ -188,10 +188,6 @@ void setup() {
   // 画面まわりの初期化（明るさ反映と設定変更購読）
   Display.begin();
 
-  // キーパッドLED全体輝度の設定購読（Keypad.begin()はSettings.loadAll()前に
-  // 呼ばれているため、購読セットアップはここで行う必要がある）
-  Keypad.subscribeBrightnessSetting();
-
   // Keymap initialization
   KeyMap::setCurrentKeyMap(KeyMap::getAvailableKeyMaps()[0]);
 
@@ -225,6 +221,11 @@ void setup() {
   // USBはHOMEボタンを押しながら起動したときは開始しない（ESP USB-JTAG 経由で書き込むため）。
   // それ以外は USB 給電を検出した時点で loop() から開始する。電池駆動中は開始しない（省電力）
   usbAllowed = esp_digitalRead(GPIO_NUM_HOME) != 0;
+
+  // キーパッドLED全体輝度の設定購読（Keypad.begin()はSettings.loadAll()前に
+  // 呼ばれているため、購読セットアップはここで行う必要がある）
+  vTaskDelay(pdMS_TO_TICKS(100)); // 意図せずまぶしく光ってしまう問題を回避するために少し待つ
+  Keypad.subscribeBrightnessSetting();
 }
 
 void startUsb() {
